@@ -24,7 +24,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-          # ⚠️ cache: npm فقط وقتی کار می‌کند که package-lock.json کامیت شده باشد
+          # فعلاً کش npm غیرفعال است چون package-lock.json کامیت نشده
 
       - name: Install dependencies
         run: npm install --no-audit --no-fund
@@ -38,7 +38,9 @@ jobs:
           npm ls @capacitor/core --depth=0 || true
 
       - name: Build Next.js static export
-        run: npm run build:mobile
+        run: |
+          npm run build:mobile
+          test -d out && echo "Static export OK: out/ exists"
 
       - name: Setup Java 21
         uses: actions/setup-java@v4
@@ -49,7 +51,10 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
         with:
-          packages: "platform-tools platforms;android-36 build-tools;36.0.0 build-tools;35.0.0"
+          packages: "platform-tools platforms;android-36 platforms;android-35 build-tools;36.0.0 build-tools;35.0.0"
+
+      - name: Accept Android SDK licenses
+        run: yes | sdkmanager --licenses > /dev/null 2>&1 || true
 
       - name: Setup Gradle (with cache)
         uses: gradle/actions/setup-gradle@v4
@@ -58,6 +63,21 @@ jobs:
 
       - name: Capacitor sync (android)
         run: npx cap sync android
+
+      - name: Ensure Gradle wrapper JAR exists
+        run: |
+          JAR="android/gradle/wrapper/gradle-wrapper.jar"
+          PROPS="android/gradle/wrapper/gradle-wrapper.properties"
+          if [ ! -f "$JAR" ]; then
+            VERSION=$(grep '^distributionUrl=' "$PROPS" | sed -E 's/.*gradle-([0-9.]+)-.*/\1/' | head -n1)
+            if [ -z "$VERSION" ]; then
+              echo "Could not detect Gradle version, falling back to 8.11.1"
+              VERSION="8.11.1"
+            fi
+            echo "Downloading gradle-wrapper.jar for Gradle $VERSION..."
+            curl -fL --retry 3 -o "$JAR" "https://raw.githubusercontent.com/gradle/gradle/v${VERSION}/gradle/wrapper/gradle-wrapper.jar"
+          fi
+          ls -l "$JAR"
 
       - name: Make gradlew executable
         run: chmod +x android/gradlew
