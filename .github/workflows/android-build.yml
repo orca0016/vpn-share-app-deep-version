@@ -24,10 +24,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-          cache: npm
+          # ⚠️ cache: npm فقط وقتی کار می‌کند که package-lock.json کامیت شده باشد
 
       - name: Install dependencies
-        run: npm ci --no-audit --no-fund
+        run: npm install --no-audit --no-fund
 
       - name: TypeScript check
         run: npm run typecheck
@@ -35,10 +35,8 @@ jobs:
       - name: Capacitor doctor + dependency report
         run: |
           npx cap doctor || true
-          npm ls @capacitor/core
+          npm ls @capacitor/core --depth=0 || true
 
-      # Produces the static bundle in `out/` (excludes the /api routes, which
-      # only exist for the local web preview).
       - name: Build Next.js static export
         run: npm run build:mobile
 
