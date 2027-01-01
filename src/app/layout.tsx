@@ -1,21 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import localFont from "next/font/local";
 import "@fontsource-variable/vazirmatn";
 import "./globals.css";
 import { AppShell } from "@/components/app-shell";
 import { ThemeScript } from "@/components/theme-script";
-
-const vazir = localFont({
-  src: [
-    { path: "../fonts/Vazirmatn-Regular.woff2", weight: "400", style: "normal" },
-    { path: "../fonts/Vazirmatn-Medium.woff2", weight: "500", style: "normal" },
-    { path: "../fonts/Vazirmatn-Bold.woff2", weight: "700", style: "normal" },
-  ],
-  variable: "--font-vazir",
-  display: "swap",
-  fallback: ["system-ui", "Segoe UI", "sans-serif"],
-});
 
 export const metadata: Metadata = {
   title: "VpnShare — پروکسی مقید به VPN",
@@ -39,7 +27,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="fa" dir="rtl" className={vazir.variable} suppressHydrationWarning>
+    <html lang="fa" dir="rtl"  suppressHydrationWarning>
       <head>
         <ThemeScript />
       </head>
