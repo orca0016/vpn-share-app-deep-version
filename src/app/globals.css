@@ -1,0 +1,220 @@
+@import "tailwindcss";
+
+/* Class based dark mode so the user can pick Light / Dark / System. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --font-sans: var(--font-vazir), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
+  --color-warn: var(--warn);
+}
+
+:root {
+  color-scheme: light;
+  --bg: #f2f4f9;
+  --surface: #ffffff;
+  --surface-2: #eceff7;
+  --line: #dfe4f0;
+  --fg: #0d1120;
+  --muted: #5b6479;
+  --accent: #7c3aed;
+  --accent-fg: #ffffff;
+  --danger: #dc2626;
+  --success: #15803d;
+  --warn: #b45309;
+  --glow: 0 24px 60px -28px rgb(15 23 42 / 0.35);
+}
+
+:root.dark {
+  color-scheme: dark;
+  --bg: #080a11;
+  --surface: #10131d;
+  --surface-2: #171c2a;
+  --line: #232b3d;
+  --fg: #eef1f9;
+  --muted: #98a2b8;
+  --danger: #f87171;
+  --success: #4ade80;
+  --warn: #fbbf24;
+  --glow: 0 30px 70px -30px rgb(0 0 0 / 0.9);
+}
+
+/* ---- Accent palettes (selectable in Settings) ---- */
+:root[data-accent="violet"] {
+  --accent: #7c3aed;
+  --accent-fg: #ffffff;
+}
+:root[data-accent="blue"] {
+  --accent: #2563eb;
+  --accent-fg: #ffffff;
+}
+:root[data-accent="emerald"] {
+  --accent: #0f9d76;
+  --accent-fg: #ffffff;
+}
+:root[data-accent="rose"] {
+  --accent: #e11d48;
+  --accent-fg: #ffffff;
+}
+:root[data-accent="amber"] {
+  --accent: #d97706;
+  --accent-fg: #1b1206;
+}
+:root[data-accent="cyan"] {
+  --accent: #0891b2;
+  --accent-fg: #ffffff;
+}
+:root.dark[data-accent="violet"] {
+  --accent: #a78bfa;
+  --accent-fg: #150b2e;
+}
+:root.dark[data-accent="blue"] {
+  --accent: #60a5fa;
+  --accent-fg: #08142b;
+}
+:root.dark[data-accent="emerald"] {
+  --accent: #34d399;
+  --accent-fg: #05231a;
+}
+:root.dark[data-accent="rose"] {
+  --accent: #fb7185;
+  --accent-fg: #2a0710;
+}
+:root.dark[data-accent="amber"] {
+  --accent: #fbbf24;
+  --accent-fg: #241703;
+}
+:root.dark[data-accent="cyan"] {
+  --accent: #22d3ee;
+  --accent-fg: #04222a;
+}
+
+:root {
+  --accent-soft: color-mix(in oklab, var(--accent) 15%, transparent);
+}
+
+@layer base {
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html,
+  body {
+    height: 100%;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    overscroll-behavior-y: none;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(55rem 30rem at 100% -10%, color-mix(in oklab, var(--accent) 22%, transparent), transparent 70%),
+      radial-gradient(45rem 28rem at -10% 10%, color-mix(in oklab, var(--accent) 12%, transparent), transparent 70%);
+    opacity: 0.9;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--accent) 35%, transparent);
+  }
+
+  button,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+
+  input,
+  button,
+  select,
+  textarea {
+    font: inherit;
+  }
+}
+
+@utility safe-bottom {
+  padding-bottom: max(env(safe-area-inset-bottom), 0.5rem);
+}
+
+@utility safe-top {
+  padding-top: max(env(safe-area-inset-top), 0.5rem);
+}
+
+@utility card-surface {
+  background-color: color-mix(in oklab, var(--surface) 88%, transparent);
+  border: 1px solid var(--line);
+  box-shadow: var(--glow);
+  backdrop-filter: blur(14px);
+}
+
+@utility num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@utility animate-rise {
+  animation: rise 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--accent) 45%, transparent);
+  }
+  70% {
+    box-shadow: 0 0 0 16px transparent;
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+@utility animate-pulse-ring {
+  animation: pulse-ring 2s ease-out infinite;
+}
+
+@keyframes shimmer {
+  100% {
+    transform: translateX(-100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
