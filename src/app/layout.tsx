@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import localFont from "next/font/local";
+import "@fontsource-variable/vazirmatn";
 import "./globals.css";
 import { AppShell } from "@/components/app-shell";
 import { ThemeScript } from "@/components/theme-script";
